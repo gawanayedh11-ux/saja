@@ -1,0 +1,60 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سَجَى – عالم التعلّم الممتع</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#5b3fd1">
+<style>
+body{margin:0;font-family:"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;background:#dff3ff;color:#2b2159;font-size:20px;line-height:2}
+header{background:#5b3fd1;color:#fff;padding:12px;text-align:center;border-radius:0 0 32px 32px}h1,h2{margin:4px}
+main{max-width:720px;margin:auto;padding:12px;text-align:center}
+button{font:inherit;border:0;border-radius:20px;background:#fff;color:#2b2159;padding:10px 18px;margin:5px;box-shadow:0 5px 0 #a996ee;cursor:pointer;min-width:64px}
+button:active{transform:translateY(4px);box-shadow:none}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.big{font-size:90px;line-height:1.7}.w{font-size:42px}
+.card{background:#fff;border-radius:24px;padding:12px;margin:10px 0}.hi{background:#ffd84d}
+canvas{background:#fff;border-radius:24px;touch-action:none;max-width:100%}
+#msg{font-size:26px;min-height:52px}
+</style></head><body>
+<header><h1>سَجَى 👧📖</h1><div id="top"></div></header><main><div id="msg" aria-live="polite"></div><div id="app"></div></main>
+<script>
+const L='أ,أَلِف,أَسَدٌ,🦁|ب,بَاء,بَطَّةٌ,🦆|ت,تَاء,تُفَّاحَةٌ,🍎|ث,ثَاء,ثَعْلَبٌ,🦊|ج,جِيم,جَمَلٌ,🐪|ح,حَاء,حِصَانٌ,🐎|خ,خَاء,خَرُوفٌ,🐑|د,دَال,دُبٌّ,🐻|ذ,ذَال,ذُرَةٌ,🌽|ر,رَاء,رِيشَةٌ,🪶|ز,زَاي,زَرَافَةٌ,🦒|س,سِين,سَمَكَةٌ,🐟|ش,شِين,شَمْسٌ,☀️|ص,صَاد,صَارُوخٌ,🚀|ض,ضَاد,ضِفْدَعٌ,🐸|ط,طَاء,طَائِرَةٌ,✈️|ظ,ظَاء,ظَرْفٌ,✉️|ع,عَيْن,عِنَبٌ,🍇|غ,غَيْن,غَزَالٌ,🦌|ف,فَاء,فِيلٌ,🐘|ق,قَاف,قَمَرٌ,🌙|ك,كَاف,كِتَابٌ,📕|ل,لَام,لَيْمُونٌ,🍋|م,مِيم,مَوْزٌ,🍌|ن,نُون,نَحْلَةٌ,🐝|ه,هَاء,هَدِيَّةٌ,🎁|و,وَاو,وَرْدَةٌ,🌹|ي,يَاء,يَدٌ,✋'.split('|').map(x=>x.split(','));
+const $=s=>document.querySelector(s),app=$('#app'),pick=a=>a[Math.random()*a.length|0],mix=a=>[...a].sort(()=>Math.random()-.5);
+let S={stars:0,letters:{},add:0,sub:0,done:[],last:'لم تبدئي بعد',mute:false};
+try{Object.assign(S,JSON.parse(localStorage.saja||'{}'))}catch(e){}
+function save(){try{localStorage.saja=JSON.stringify(S)}catch(e){}top_()}
+function top_(){$('#top').textContent=`⭐ ${S.stars}  |  دروس مكتملة: ${S.done.length}`}
+function say(t){if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.75;speechSynthesis.speak(u)}
+function msg(t){$('#msg').textContent=t;say(t)}
+function el(tag,text,parent=app,fn,cls){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;parent.append(e);return e}
+const btn=(t,f,p=app)=>el('button',t,p,f);
+function page(title){app.textContent='';$('#msg').textContent='';if(title){btn('🏠 الرئيسية',home);el('h2',title)}}
+function done(n){if(!S.done.includes(n))S.done.push(n);S.last=n;save()}
+function quiz(question,opts,answer,right,wrong){const g=el('div','',app,null,'g');let tried=false,over=false;opts.forEach(o=>btn(o,()=>{if(over)return;if(o===answer){over=true;S.stars++;right&&right(!tried);save();msg('أَحْسَنْتِ يَا سَجَى! 🌟')}else{tried=true;wrong&&wrong();save();msg('مُحَاوَلَةٌ جَمِيلَةٌ، جَرِّبِي مَرَّةً أُخْرَى')}},g))}
+function home(){page();el('p','هَيَّا يَا سَجَى، لِنَتَعَلَّمْ وَنَكْتَشِفْ وَنُبْدِعْ!');el('p','سَجَى طالبة في مدرسة الطيبة الأهلية 🏫');el('div','آخر درس: '+S.last,app,null,'card');
+const g=el('div','',app,null,'g');[['🔤 عالم الحروف',letters],['📚 حكايات سَجَى',stories],['🔢 مدينة الأرقام',numbers],['➕ حديقة الجمع',()=>math('add')],['🎈 حديقة الطرح',()=>math('sub')],['💧 هيا نتوضأ',wudu],['🕌 الصلوات الخمس',prayers],['🏆 إنجازاتي',awards],['💐 شكر وتقدير',thanks]].forEach(([t,f])=>btn(t,f,g));
+btn(S.mute?'🔇 تشغيل الصوت':'🔊 إيقاف الصوت',()=>{S.mute=!S.mute;speechSynthesis&&speechSynthesis.cancel();save();home()})}
+const level=c=>{const n=S.letters[c]||0;return n<1?'يحتاج إلى تدريب':n<3?'في طور التعلم':n<5?'جيد':'متقن'};
+function letters(){page('عالم الحروف');btn('👂 اسمعي واختاري',listen);btn('✏️ الكلمات والمقاطع',words);const g=el('div','',app,null,'g');L.forEach((l,i)=>btn(`${l[0]} ${(S.letters[l[0]]||0)>=5?'⭐':''}`,()=>letter(i),g))}
+function letter(i){const [c,name,word,pic]=L[i];page('حرف '+name);btn('🔤 الحروف',letters);el('div',c,app,null,'big');btn('🔊 '+name,()=>say(name));btn(pic+' '+word,()=>say(word));
+const non='أدذرزو'.includes(c);el('div',c==='أ'?'أ  ـأ':non?`${c}  ـ${c}`:`${c}ـ  ـ${c}ـ  ـ${c}`,app,null,'w');
+const h=el('div','',app);(c==='أ'?['أَ','أُ','إِ','آ','أُو','إِي','أَبْ']:[c+'َ',c+'ُ',c+'ِ',c+'َا',c+'ُو',c+'ِي','أَ'+c+'ْ',c+'ًا',c+'ٍ',c+'ٌ']).forEach(s=>btn(s,()=>say(s),h));
+el('p','أي صورة تبدأ بهذا الحرف؟');quiz('',mix([pic,...mix(L.filter(x=>x[0]!==c)).slice(0,2).map(x=>x[3])]),pic,first=>{if(first)S.letters[c]=(S.letters[c]||0)+1;done('حرف '+name)});
+el('p','تتبعي الحرف بإصبعك');trace(c);if(i<27)btn('الحرف التالي',()=>letter(i+1))}
+function trace(c){const v=el('canvas','');v.width=v.height=300;const x=v.getContext('2d');let on=false;const base=()=>{x.clearRect(0,0,300,300);x.setLineDash([4,8]);x.font='190px serif';x.textAlign='center';x.textBaseline='middle';x.strokeStyle='#998';x.lineWidth=3;x.strokeText(c,150,150);x.setLineDash([])};base();
+const at=e=>{const r=v.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+v.onpointerdown=e=>{on=true;v.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};v.onpointermove=e=>{if(!on)return;x.lineTo(...at(e));x.strokeStyle='#e0447c';x.lineWidth=14;x.lineCap='round';x.stroke()};v.onpointerup=v.onpointercancel=()=>on=false;el('br','');btn('🧽 امسحي',base)}
+function listen(){page('اسمعي واختاري');const weak=L.filter(x=>(S.letters[x[0]]||0)<5),t=pick(weak.length?weak:L);btn('🔊 اسمعي',()=>say(t[1]));say(t[1]);quiz('',mix([t,...mix(L.filter(x=>x!==t)).slice(0,3)]).map(x=>x[0]),t[0],first=>{if(first)S.letters[t[0]]=(S.letters[t[0]]||0)+1;btn('التالي',listen)},()=>{S.letters[t[0]]=Math.max(0,(S.letters[t[0]]||0)-1)})}
+function words(){page('ركّبي الكلمة');const [w,parts,pic]=pick([['بَابٌ',['بَا','بٌ'],'🚪'],['نُورٌ',['نُو','رٌ'],'💡'],['فِيلٌ',['فِي','لٌ'],'🐘'],['قَلَمٌ',['قَ','لَ','مٌ'],'✏️'],['شَمْسٌ',['شَمْ','سٌ'],'☀️'],['سُلَّمٌ',['سُلْ','لَ','مٌ'],'🪜']]);el('div',pic,app,null,'big');btn('🔊 اسمعي',()=>say(w));const out=el('div','',app,null,'w');let n=0;mix(parts).forEach(p=>btn(p,e=>{if(p!==parts[n])return msg('جَرِّبِي مَقْطَعًا آخَرَ');n++;e.target.disabled=true;out.textContent+=p+' ';if(n===parts.length){out.textContent=w;S.stars++;done('تركيب '+w);say(w);btn('كلمة أخرى',words)}}))
+;el('h2','اقرئي الجمل');['أَنَا سَجَى.','هَذَا بَيْتٌ جَمِيلٌ.','ذَهَبَتْ سَجَى إِلَى الْمَدْرَسَةِ.','أُحِبُّ أُمِّي وَأَبِي.'].forEach(s=>btn('🔊 '+s,()=>say(s)))}
+const ST=[['التُّفَّاحَةُ',"🍎",'مَعَ سَجَى تُفَّاحَةٌ. رَأَتْ صَدِيقَتَهَا جَائِعَةً. قَسَمَتِ التُّفَّاحَةَ. فَرِحَتِ الصَّدِيقَتَانِ.','مَاذَا فَعَلَتْ سَجَى بِالتُّفَّاحَةِ؟',['قَسَمَتْهَا','رَمَتْهَا','خَبَّأَتْهَا']],['الْكُوبُ',"🥛",'كَسَرَ سَامِي الْكُوبَ. ذَهَبَ إِلَى أُمِّهِ. قَالَ: أَنَا كَسَرْتُهُ. قَالَتْ أُمُّهُ: أَحْسَنْتَ، أَنْتَ صَادِقٌ.','مَنْ كَسَرَ الْكُوبَ؟',['سَامِي','الْقِطُّ','الْأُمُّ']],['الْحَدِيقَةُ',"🌳",'دَخَلَتْ لَيْلَى الْحَدِيقَةَ. رَأَتْ وَرَقَةً عَلَى الْأَرْضِ. وَضَعَتْهَا فِي السَّلَّةِ. صَارَتِ الْحَدِيقَةُ نَظِيفَةً.','أَيْنَ وَضَعَتْ لَيْلَى الْوَرَقَةَ؟',['فِي السَّلَّةِ','فِي الْمَاءِ','عَلَى الْكُرْسِيِّ']]];
+function stories(){page('حكايات سَجَى الجميلة');ST.forEach(([t,p,x,q,o])=>btn(p+' '+t,()=>{page(t);btn('📚 القصص',stories);el('div',p,app,null,'big');el('div',x,app,null,'card w');btn('🔊 استمعي',()=>say(x));el('p',q);quiz(q,mix(o),o[0],()=>done('قصة '+t))}))}
+function ar(n){const o=['صِفْرٌ','وَاحِدٌ','اثْنَانِ','ثَلَاثَةٌ','أَرْبَعَةٌ','خَمْسَةٌ','سِتَّةٌ','سَبْعَةٌ','ثَمَانِيَةٌ','تِسْعَةٌ','عَشَرَةٌ','أَحَدَ عَشَرَ','اثْنَا عَشَرَ'];if(n<13)return o[n];if(n<20)return o[n-10].replace(/ٌ$/,'َ')+' عَشَرَ';if(n==100)return'مِائَةٌ';const t=['عِشْرُونَ','ثَلَاثُونَ','أَرْبَعُونَ','خَمْسُونَ','سِتُّونَ','سَبْعُونَ','ثَمَانُونَ','تِسْعُونَ'][(n/10|0)-2];return n%10?o[n%10]+' وَ'+t:t}
+function numbers(a=0){page('الأعداد من ٠ إلى ١٠٠');const g=el('div','',app,null,'g');[[0,10],[11,20],[21,50],[51,100]].forEach(([s,e])=>btn(s+' – '+e,()=>numbers(s),g));const e=a?(a==11?20:a==21?50:100):10;const show=el('div','',app,null,'card');const h=el('div','');for(let n=a;n<=e;n++)btn(n,()=>{show.textContent=`${n}  ${ar(n)}  ${n<=20?'⭐'.repeat(n):'🟦'.repeat(n/10|0)+' '+'🔸'.repeat(n%10)}`;say(ar(n))},h)}
+function math(k){const add=k==='add';page(add?'هيا نجمع':'هيا نطرح');const max=S[k]<5?5:S[k]<12?10:20;let a=1+Math.random()*(max-1)|0,b=1+Math.random()*(add?max-a:a)|0;const r=add?a+b:a-b;
+el('div',add?'🍎'.repeat(a)+'  ➕  '+'🍎'.repeat(b):'🎈'.repeat(r)+'💨'.repeat(b),app,null,'card');el('div',add?`${a} + ${b} = ؟`:`${a} - ${b} = ؟`,app,null,'w').dir='ltr';
+const q=add?`لَدَى سَجَى تُفَّاحٌ عَدَدُهُ ${a}، وَأَعْطَتْهَا أُمُّهَا ${b}. كَمْ صَارَ الْعَدَدُ؟`:`لَدَى سَجَى بَالُونَاتٌ عَدَدُهَا ${a}، طَارَ مِنْهَا ${b}. كَمْ بَقِيَ؟`;el('p',q);btn('🔊 اسمعي المسألة',()=>say(q));const hint=el('div','');hint.dir='ltr';
+const o=new Set([r]);while(o.size<3)o.add(Math.random()*(max+1)|0);quiz(q,mix([...o]),r,first=>{if(first)S[k]++;done(add?'الجمع':'الطرح');btn('مسألة جديدة',()=>math(k))},()=>{S[k]=Math.max(0,S[k]-1);hint.textContent='خط الأعداد: '+Array.from({length:b+1},(_,i)=>add?a+i:a-i).join(' ← ').replace(/←/g,'→')})}
+const W=[['النِّيَّةُ (فَرْضٌ) – مَحَلُّهَا الْقَلْبُ','💭'],['التَّسْمِيَةُ (سُنَّةٌ)','🤲'],['غَسْلُ الْكَفَّيْنِ (سُنَّةٌ)','👐'],['الْمَضْمَضَةُ (سُنَّةٌ)','👄'],['الِاسْتِنْشَاقُ وَالِاسْتِنْثَارُ (سُنَّةٌ)','👃'],['غَسْلُ الْوَجْهِ (فَرْضٌ)','🙂'],['غَسْلُ الْيَدَيْنِ إِلَى الْمِرْفَقَيْنِ (فَرْضٌ)','💪'],['مَسْحُ الرَّأْسِ (فَرْضٌ)','💆'],['مَسْحُ الْأُذُنَيْنِ (سُنَّةٌ)','👂'],['غَسْلُ الرِّجْلَيْنِ إِلَى الْكَعْبَيْنِ (فَرْضٌ)','🦶']];
+function wudu(){page('هيا نتعلم الوضوء');el('p','الأحكام هنا بحسب المذهب الشافعي، والترتيب فيه فرض.');W.forEach(([t,p],i)=>btn(`${i+1}. ${p} ${t}`,()=>say(t)));btn('🧩 لعبة الترتيب',()=>{page('رتّبي خطوات الوضوء');let n=0;mix(W).forEach(w=>btn(w[1]+' '+w[0],e=>{if(w!==W[n])return msg('فَكِّرِي فِي الْخُطْوَةِ التَّالِيَةِ');e.target.disabled=true;e.target.textContent=(++n)+'. '+w[0];S.stars++;save();if(n===10){done('الوضوء');msg('رَائِعٌ! رَتَّبْتِ الْوُضُوءَ')}}))})}
+const P=[['الْفَجْرُ',2],['الظُّهْرُ',4],['الْعَصْرُ',4],['الْمَغْرِبُ',3],['الْعِشَاءُ',4]];
+function prayers(){page('الصلوات الخمس (ركعات الفرض)');P.forEach(([p,n])=>btn(`${p}: ${n}`,()=>say(p)));const [p,n]=pick(P);el('p',`كَمْ رَكْعَةً فَرْضُ صَلَاةِ ${p}؟`);quiz('',[2,3,4],n,()=>{done('ركعات '+p);btn('سؤال آخر',prayers)})}
+function awards(){page('غرفة الإنجازات');const n=Object.values(S.letters).filter(v=>v>=5).length;el('div',`⭐ ${S.stars} نجمة — حروف متقنة: ${n} من 28 — مستوى الجمع: ${S.add} — مستوى الطرح: ${S.sub}`,app,null,'card');[['🏅 بطلة الحروف',n>=28],['📖 قارئة القصص',ST.every(s=>S.done.includes('قصة '+s[0]))],['💧 بطلة الوضوء',S.done.includes('الوضوء')],['👑 أميرة الحساب',S.add>=15&&S.sub>=15]].forEach(([t,ok])=>el('div',(ok?'':'🔒 ')+t,app,null,'card'+(ok?' hi':'')));L.filter(l=>S.letters[l[0]]!==undefined).forEach(l=>el('div',l[0]+' : '+level(l[0])))}
+function thanks(){page('شكر وتقدير');el('div','«كل الشكر والتقدير لمربية الصف الأستاذة تهاني الغماري، على جهودها الطيبة وعطائها الجميل، وحرصها على تعليم سَجَى ورعايتها وتشجيعها في رحلتها التعليمية.\n\nنسأل الله أن يجزيها خير الجزاء، وأن يبارك في علمها وعملها.»',app,null,'card').style.whiteSpace='pre-line';el('h2','إهداء إلى سَجَى');el('div','«سَجَى، أنتِ نجمة صغيرة تحملين أحلاماً كبيرة. تعلمي والْعبي واكتشفي، فالمستقبل الجميل يبدأ بخطوة صغيرة كل يوم.»',app,null,'card hi');el('p','سَجَى – طالبة في مدرسة الطيبة الأهلية.')}
+top_();home();$('#msg').textContent='أهلاً بكِ يا سَجَى في عالمكِ الجميل. هنا نتعلم ونلعب ونصبح أكثر ذكاءً كل يوم!';
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
